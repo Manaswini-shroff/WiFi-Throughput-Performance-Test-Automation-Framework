@@ -1,0 +1,86 @@
+# WLAN Performance Test Configuration
+# Edit these values to match your lab setup.
+
+dut:
+  hostname: "192.168.1.100"
+  username: "root"
+  password: ""                    # Leave empty for key-based auth
+  ssh_key: "~/.ssh/id_rsa"
+  ssh_port: 22
+  serial_port: ""                 # e.g., /dev/ttyUSB0 or COM3
+  serial_baud: 115200
+  wifi_interface: "wlan0"
+  connection_type: "ssh"          # "ssh" or "serial"
+
+access_point:
+  ip: "192.168.1.1"
+  ssid: "TestNet_AX"
+  password: "testpassword"
+  channel: 36
+  bandwidth: 80                   # MHz (20, 40, 80, 160)
+  security: "WPA2"
+
+iperf:
+  server_ip: "192.168.1.50"       # Host running iperf3 server
+  port: 5201
+  binary_path: "iperf3"           # Path on DUT
+
+test_params:
+  default_duration: 30            # seconds
+  tcp_streams: [1, 4]             # single and multi-stream
+  udp_packet_sizes: [512, 1024, 1400]
+  ping_count: 100
+  ping_interval: 0.1              # seconds
+  scan_iterations: 5
+  connection_stability_duration: 300  # seconds
+
+# Pass/fail thresholds
+thresholds:
+  tcp_throughput_1stream_mbps: 400
+  tcp_throughput_4stream_mbps: 500
+  udp_throughput_mbps: 350
+  ping_avg_ms: 10
+  ping_max_ms: 50
+  latency_under_load_ms: 50
+  scan_time_s: 3.0
+  association_time_s: 2.0
+  dhcp_time_s: 5.0
+  roaming_time_ms: 150
+  packet_loss_pct: 0.5
+
+# BT/WLAN Coexistence test parameters
+coexistence:
+  bt_scan_max_degradation_pct: 25     # Max WiFi throughput drop during BT scan
+  a2dp_max_degradation_pct: 40        # Max WiFi throughput drop during A2DP
+  bt_sink_address: "00:00:00:00:00:00"  # BT A2DP sink MAC address
+  ble_peer_address: "00:00:00:00:00:00" # BLE peer MAC address
+  ble_connection_interval_ms: 50      # BLE connection interval for coex test
+  ble_max_latency_increase_ms: 20     # Max WiFi latency increase from BLE
+  min_hid_report_rate_hz: 100         # Min BT HID report rate during WiFi scan
+
+# Power consumption test parameters
+power_test:
+  dtim_test_duration_s: 30
+  expected_dtim_period: 3
+  min_sleep_pct: 70                   # Minimum time in sleep state
+  listen_interval: 3                  # Wake every 3rd DTIM
+  beacon_interval_ms: 100
+  listen_interval_test_duration_s: 60
+  listen_interval_max_current_ma: 15
+  max_sleep_entry_ms: 100             # Max time from idle to sleep
+  max_wake_latency_ms: 50             # Max time from trigger to TX
+  current_limits_ma:
+    active_tx: 350
+    modem_sleep: 20
+    light_sleep: 5
+
+# Aggregation (AMPDU/AMSDU) test parameters
+aggregation:
+  min_ampdu_gain_pct: 50              # Min throughput gain from AMPDU
+  ba_window_sizes: [16, 64, 256]      # BA window sizes to test
+  min_ba_efficiency_pct: 95           # Min Block Ack delivery rate
+  min_avg_ampdu_depth: 4              # Min average subframes per AMPDU
+
+report:
+  output_dir: "reports"
+  format: ["html", "csv"]
